@@ -1,0 +1,42 @@
+name: pipeline
+
+on:
+  schedule:
+    # Fridays 12:00 UTC. The archive usually publishes its weekly update on Thursdays.
+    - cron: "0 12 * * 5"
+  workflow_dispatch: {} # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  ingest-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      BQ_LOCATION: US
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingestion/requirements.txt
+
+      # Writes the key from the secret to a temp file and sets GOOGLE_APPLICATION_CREDENTIALS.
+      # The key never appears in logs and the file is removed when the job ends.
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Install ingestion dependencies
+        run: pip install -r ingestion/requirements.txt
+
+      - name: Load NASA Exoplanet Archive into raw
+        run: python ingestion/load_exoplanets.py
