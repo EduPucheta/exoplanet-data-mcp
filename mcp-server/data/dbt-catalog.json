@@ -1,0 +1,645 @@
+{
+  "dbt_project": "exoplanets",
+  "marts": [
+    {
+      "unique_id": "model.exoplanets.dim_stars",
+      "name": "dim_stars",
+      "dataset": "marts",
+      "description": "One row per host star, with the stellar parameters of one selected published solution (see int_stars__selected_solution). Includes stars whose planets are not in fct_planets. Clustered by spectral_class.\n",
+      "materialized": "table",
+      "partition_by": null,
+      "cluster_by": [
+        "spectral_class"
+      ],
+      "columns": [
+        {
+          "name": "age_gyr",
+          "description": "Stellar age in billions of years (the Sun is about 4.6)."
+        },
+        {
+          "name": "available_solution_count",
+          "description": "Number of published stellar solutions the archive has for this star."
+        },
+        {
+          "name": "confirmed_planet_count",
+          "description": "Number of confirmed planets orbiting this star."
+        },
+        {
+          "name": "dec_deg",
+          "description": "Declination in decimal degrees."
+        },
+        {
+          "name": "distance_light_years",
+          "description": "Distance from Earth in light years."
+        },
+        {
+          "name": "distance_pc",
+          "description": "Distance from Earth in parsecs."
+        },
+        {
+          "name": "effective_temperature_k",
+          "description": "Stellar effective temperature in kelvin (the Sun is about 5,772 K)."
+        },
+        {
+          "name": "gaia_dr3_id",
+          "description": "Gaia DR3 source identifier."
+        },
+        {
+          "name": "hd_name",
+          "description": "Henry Draper catalog name, if any."
+        },
+        {
+          "name": "hip_name",
+          "description": "Hipparcos catalog name, if any."
+        },
+        {
+          "name": "host_name",
+          "description": "Host star name. Primary key."
+        },
+        {
+          "name": "is_circumbinary_system",
+          "description": "True if planets in the system orbit two stars."
+        },
+        {
+          "name": "luminosity_log_solar",
+          "description": "Luminosity as log10 of solar luminosities (0 = as bright as the Sun)."
+        },
+        {
+          "name": "mass_solar",
+          "description": "Stellar mass in solar masses."
+        },
+        {
+          "name": "metallicity_dex",
+          "description": "Stellar metallicity in dex; 0 is solar, positive means more metal-rich."
+        },
+        {
+          "name": "ra_deg",
+          "description": "Right ascension in decimal degrees."
+        },
+        {
+          "name": "radius_solar",
+          "description": "Stellar radius in solar radii."
+        },
+        {
+          "name": "snapshot_loaded_at",
+          "description": "When the source snapshot was loaded."
+        },
+        {
+          "name": "spectral_class",
+          "description": "Harvard spectral class (O, B, A, F, G, K, M), from spectral_type, or from temperature when the type is missing. The Sun is G."
+        },
+        {
+          "name": "spectral_class_source",
+          "description": "Whether spectral_class came from the published 'spectral_type' or was derived from 'temperature'."
+        },
+        {
+          "name": "spectral_type",
+          "description": "Published spectral type, e.g. \"G2 V\". Missing for most stars."
+        },
+        {
+          "name": "stellar_reference_name",
+          "description": "Publication the stellar parameters come from."
+        },
+        {
+          "name": "stellar_reference_url",
+          "description": "Link to that publication."
+        },
+        {
+          "name": "surface_gravity_log_cgs",
+          "description": "Stellar surface gravity, log10(cm/s^2)."
+        },
+        {
+          "name": "system_name",
+          "description": "Name of the planetary system."
+        },
+        {
+          "name": "system_star_count",
+          "description": "Number of stars in the system."
+        },
+        {
+          "name": "tic_id",
+          "description": "TESS Input Catalog identifier."
+        },
+        {
+          "name": "v_magnitude",
+          "description": "Apparent V-band brightness (lower is brighter; naked eye limit is about 6)."
+        }
+      ],
+      "tests": [
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "host_name",
+          "severity": "error"
+        },
+        {
+          "name": "unique",
+          "type": "generic",
+          "column": "host_name",
+          "severity": "error"
+        },
+        {
+          "name": "accepted_values",
+          "type": "generic",
+          "column": "spectral_class_source",
+          "severity": "error",
+          "details": {
+            "accepted_values": [
+              "spectral_type",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "accepted_values",
+          "type": "generic",
+          "column": "spectral_class",
+          "severity": "error",
+          "details": {
+            "accepted_values": [
+              "O",
+              "B",
+              "A",
+              "F",
+              "G",
+              "K",
+              "M"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "unique_id": "model.exoplanets.discoveries_by_year",
+      "name": "discoveries_by_year",
+      "dataset": "marts",
+      "description": "Planets discovered per year and discovery method, with running totals. Grain is discovery_year x discovery_method.",
+      "materialized": "table",
+      "partition_by": null,
+      "cluster_by": null,
+      "columns": [
+        {
+          "name": "cumulative_planets_by_method",
+          "description": "Running total of planets discovered with this method up to and including this year."
+        },
+        {
+          "name": "discovery_method",
+          "description": "Discovery technique."
+        },
+        {
+          "name": "discovery_year",
+          "description": "Discovery year."
+        },
+        {
+          "name": "planets_discovered",
+          "description": "Planets discovered that year with that method."
+        },
+        {
+          "name": "share_of_year",
+          "description": "This method's share of all discoveries that year (0 to 1)."
+        },
+        {
+          "name": "small_planets_discovered",
+          "description": "Of those, how many are Earth-size or Super-Earth."
+        },
+        {
+          "name": "temperate_planets_discovered",
+          "description": "Of those, how many are temperate (see fct_planets.is_temperate)."
+        }
+      ],
+      "tests": [
+        {
+          "name": "dbt_utils.unique_combination_of_columns",
+          "type": "generic",
+          "column": null,
+          "severity": "error",
+          "details": {
+            "columns": [
+              "discovery_year",
+              "discovery_method"
+            ]
+          }
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "discovery_method",
+          "severity": "error"
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "discovery_year",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "unique_id": "model.exoplanets.fct_planet_measurements",
+      "name": "fct_planet_measurements",
+      "dataset": "marts",
+      "description": "Every published solution for every confirmed planet (about 40k rows). Shows how measurements changed across papers. Clustered by planet_name.\n",
+      "materialized": "table",
+      "partition_by": null,
+      "cluster_by": [
+        "planet_name"
+      ],
+      "columns": [
+        {
+          "name": "equilibrium_temperature_k",
+          "description": "Equilibrium temperature in kelvin, per this solution."
+        },
+        {
+          "name": "host_name",
+          "description": "Host star name."
+        },
+        {
+          "name": "insolation_earth_flux",
+          "description": "Insolation relative to Earth, per this solution."
+        },
+        {
+          "name": "is_default_solution",
+          "description": "True for the solution used in fct_planets."
+        },
+        {
+          "name": "mass_earth",
+          "description": "Planet mass in Earth masses, per this solution."
+        },
+        {
+          "name": "orbital_eccentricity",
+          "description": "Orbit eccentricity, per this solution."
+        },
+        {
+          "name": "orbital_period_days",
+          "description": "Orbital period in days, per this solution."
+        },
+        {
+          "name": "planet_name",
+          "description": "Planet. Foreign key to fct_planets."
+        },
+        {
+          "name": "planet_solution_id",
+          "description": "Surrogate key of the solution. Primary key."
+        },
+        {
+          "name": "publication_month",
+          "description": "First day of the publication month."
+        },
+        {
+          "name": "publication_sequence",
+          "description": "Order of this solution among the planet's solutions by publication month (1 = earliest)."
+        },
+        {
+          "name": "radius_earth",
+          "description": "Planet radius in Earth radii, per this solution."
+        },
+        {
+          "name": "reference_name",
+          "description": "Publication of this solution."
+        },
+        {
+          "name": "reference_url",
+          "description": "Link to the publication."
+        },
+        {
+          "name": "released_on",
+          "description": "Date the solution was released in the archive."
+        },
+        {
+          "name": "semi_major_axis_au",
+          "description": "Semi-major axis in AU, per this solution."
+        },
+        {
+          "name": "snapshot_loaded_at",
+          "description": "When the source snapshot was loaded."
+        },
+        {
+          "name": "solution_type",
+          "description": "Solution status, e.g. \"Published Confirmed\"."
+        },
+        {
+          "name": "star_effective_temperature_k",
+          "description": "Host star temperature used by this solution."
+        },
+        {
+          "name": "star_mass_solar",
+          "description": "Host star mass used by this solution."
+        },
+        {
+          "name": "star_radius_solar",
+          "description": "Host star radius used by this solution."
+        }
+      ],
+      "tests": [
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "planet_name",
+          "severity": "error"
+        },
+        {
+          "name": "relationships",
+          "type": "generic",
+          "column": "planet_name",
+          "severity": "error",
+          "details": {
+            "references": "fct_planets",
+            "references_column": "planet_name"
+          }
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "planet_solution_id",
+          "severity": "error"
+        },
+        {
+          "name": "unique",
+          "type": "generic",
+          "column": "planet_solution_id",
+          "severity": "error"
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "publication_sequence",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "unique_id": "model.exoplanets.fct_planets",
+      "name": "fct_planets",
+      "dataset": "marts",
+      "description": "One row per confirmed exoplanet, using the archive's default (recommended) solution. Integer-range partitioned on discovery_year and clustered by discovery_method and host_name.\n",
+      "materialized": "table",
+      "partition_by": {
+        "field": "discovery_year",
+        "data_type": "int64",
+        "range": {
+          "start": 1989,
+          "end": 2041,
+          "interval": 1
+        }
+      },
+      "cluster_by": [
+        "discovery_method",
+        "host_name"
+      ],
+      "columns": [
+        {
+          "name": "default_reference_name",
+          "description": "Publication of the default solution."
+        },
+        {
+          "name": "default_reference_url",
+          "description": "Link to that publication."
+        },
+        {
+          "name": "discovery_facility",
+          "description": "Observatory or mission credited with the discovery, e.g. Kepler, TESS."
+        },
+        {
+          "name": "discovery_method",
+          "description": "Discovery technique, e.g. Transit, Radial Velocity, Microlensing, Imaging."
+        },
+        {
+          "name": "discovery_year",
+          "description": "Year the discovery was published. Partitioning column."
+        },
+        {
+          "name": "distance_light_years",
+          "description": "Distance from Earth in light years."
+        },
+        {
+          "name": "distance_pc",
+          "description": "Distance from Earth in parsecs."
+        },
+        {
+          "name": "equilibrium_temperature_k",
+          "description": "Equilibrium temperature in kelvin (Earth is about 255 K)."
+        },
+        {
+          "name": "host_name",
+          "description": "Host star. Foreign key to dim_stars."
+        },
+        {
+          "name": "insolation_earth_flux",
+          "description": "Light received relative to Earth (Earth = 1)."
+        },
+        {
+          "name": "is_controversial",
+          "description": "True if the planet's status has been questioned in the literature."
+        },
+        {
+          "name": "is_likely_rocky",
+          "description": "True when radius is at most 1.6 Earth radii, below which planets are usually rocky."
+        },
+        {
+          "name": "is_temperate",
+          "description": "Rough habitable-zone proxy. True when the planet receives 0.25 to 2 times Earth's insolation."
+        },
+        {
+          "name": "mass_earth",
+          "description": "Best mass estimate in Earth masses (Jupiter is about 318). May be a minimum mass."
+        },
+        {
+          "name": "orbital_eccentricity",
+          "description": "Orbit eccentricity (0 = circular)."
+        },
+        {
+          "name": "orbital_period_days",
+          "description": "Time to complete one orbit, in days (Earth = 365.25)."
+        },
+        {
+          "name": "planet_name",
+          "description": "Planet name, e.g. \"Kepler-22 b\". Primary key."
+        },
+        {
+          "name": "published_solution_count",
+          "description": "How many published solutions the archive has for this planet."
+        },
+        {
+          "name": "radius_earth",
+          "description": "Planet radius in Earth radii (Jupiter is about 11.2)."
+        },
+        {
+          "name": "semi_major_axis_au",
+          "description": "Orbit size in astronomical units (Earth = 1)."
+        },
+        {
+          "name": "size_class",
+          "description": "Kepler size class from radius_earth. Earth-size < 1.25, Super-Earth < 2, Neptune-size < 6, Jupiter-size < 15, otherwise Larger than Jupiter; Unknown when radius is missing."
+        },
+        {
+          "name": "snapshot_loaded_at",
+          "description": "When the source snapshot was loaded."
+        },
+        {
+          "name": "system_planet_count",
+          "description": "Number of known planets in the system."
+        }
+      ],
+      "tests": [
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "discovery_method",
+          "severity": "error"
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "host_name",
+          "severity": "error"
+        },
+        {
+          "name": "relationships",
+          "type": "generic",
+          "column": "host_name",
+          "severity": "error",
+          "details": {
+            "references": "dim_stars",
+            "references_column": "host_name"
+          }
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "is_likely_rocky",
+          "severity": "error"
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "is_temperate",
+          "severity": "error"
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "planet_name",
+          "severity": "error"
+        },
+        {
+          "name": "unique",
+          "type": "generic",
+          "column": "planet_name",
+          "severity": "error"
+        },
+        {
+          "name": "accepted_values",
+          "type": "generic",
+          "column": "size_class",
+          "severity": "error",
+          "details": {
+            "accepted_values": [
+              "Earth-size",
+              "Super-Earth",
+              "Neptune-size",
+              "Jupiter-size",
+              "Larger than Jupiter",
+              "Unknown"
+            ]
+          }
+        },
+        {
+          "name": "not_null",
+          "type": "generic",
+          "column": "size_class",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "graph": {
+    "model.exoplanets.dim_stars": {
+      "name": "dim_stars",
+      "resource_type": "model",
+      "layer": "marts",
+      "materialized": "table",
+      "description": "One row per host star, with the stellar parameters of one selected published solution (see int_stars__selected_solution). Includes stars whose planets are not in fct_planets. Clustered by spectral_class.\n",
+      "depends_on": [
+        "model.exoplanets.int_stars__selected_solution",
+        "model.exoplanets.stg_nasa_exoplanet_archive__planetary_systems"
+      ]
+    },
+    "model.exoplanets.discoveries_by_year": {
+      "name": "discoveries_by_year",
+      "resource_type": "model",
+      "layer": "marts",
+      "materialized": "table",
+      "description": "Planets discovered per year and discovery method, with running totals. Grain is discovery_year x discovery_method.",
+      "depends_on": [
+        "model.exoplanets.fct_planets"
+      ]
+    },
+    "model.exoplanets.fct_planet_measurements": {
+      "name": "fct_planet_measurements",
+      "resource_type": "model",
+      "layer": "marts",
+      "materialized": "table",
+      "description": "Every published solution for every confirmed planet (about 40k rows). Shows how measurements changed across papers. Clustered by planet_name.\n",
+      "depends_on": [
+        "model.exoplanets.stg_nasa_exoplanet_archive__planetary_systems"
+      ]
+    },
+    "model.exoplanets.fct_planets": {
+      "name": "fct_planets",
+      "resource_type": "model",
+      "layer": "marts",
+      "materialized": "table",
+      "description": "One row per confirmed exoplanet, using the archive's default (recommended) solution. Integer-range partitioned on discovery_year and clustered by discovery_method and host_name.\n",
+      "depends_on": [
+        "model.exoplanets.stg_nasa_exoplanet_archive__planetary_systems"
+      ]
+    },
+    "model.exoplanets.int_stars__selected_solution": {
+      "name": "int_stars__selected_solution",
+      "resource_type": "model",
+      "layer": "intermediate",
+      "materialized": "view",
+      "description": "One stellar solution per host star. Preference order: the reference cited by most of the star's default planet solutions, then the most complete solution, then the solution id as a deterministic tie-breaker. Grain: one row per host star.\n",
+      "depends_on": [
+        "model.exoplanets.stg_nasa_exoplanet_archive__planetary_systems",
+        "model.exoplanets.stg_nasa_exoplanet_archive__stellar_hosts"
+      ]
+    },
+    "model.exoplanets.stg_nasa_exoplanet_archive__planetary_systems": {
+      "name": "stg_nasa_exoplanet_archive__planetary_systems",
+      "resource_type": "model",
+      "layer": "staging",
+      "materialized": "view",
+      "description": "Latest snapshot of the archive's Planetary Systems table, deduplicated, renamed and typed. Grain: one row per planet per published solution.\n",
+      "depends_on": [
+        "source.exoplanets.nasa_exoplanet_archive.planetary_systems"
+      ]
+    },
+    "model.exoplanets.stg_nasa_exoplanet_archive__stellar_hosts": {
+      "name": "stg_nasa_exoplanet_archive__stellar_hosts",
+      "resource_type": "model",
+      "layer": "staging",
+      "materialized": "view",
+      "description": "Latest snapshot of the archive's Stellar Hosts table, deduplicated, renamed and typed. Grain: one row per host star per published solution.\n",
+      "depends_on": [
+        "source.exoplanets.nasa_exoplanet_archive.stellar_hosts"
+      ]
+    },
+    "source.exoplanets.nasa_exoplanet_archive.planetary_systems": {
+      "name": "nasa_exoplanet_archive.planetary_systems",
+      "resource_type": "source",
+      "layer": "raw",
+      "materialized": null,
+      "description": "Archive table `ps`: one row per planet per published solution. Exactly one solution per planet has default_flag = 1. Contains a few exact duplicate rows and has no natural key, since one paper can publish several solutions for the same planet.\n",
+      "depends_on": []
+    },
+    "source.exoplanets.nasa_exoplanet_archive.stellar_hosts": {
+      "name": "nasa_exoplanet_archive.stellar_hosts",
+      "resource_type": "source",
+      "layer": "raw",
+      "materialized": null,
+      "description": "Archive table `stellarhosts`: one row per host star per published solution. Has no default flag, so dbt chooses one solution per star (see int_stars__selected_solution).\n",
+      "depends_on": []
+    }
+  }
+}

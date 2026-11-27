@@ -61,6 +61,6 @@ The project is designed to run at $0 on the BigQuery free tier (1 TB of queries 
 - [x] GCP setup
 - [x] Ingestion
 - [x] dbt models and tests
-- [ ] MCP server (local)
+- [x] MCP server (local)
 - [ ] MCP server (Vercel)
 - [ ] Claude custom connector

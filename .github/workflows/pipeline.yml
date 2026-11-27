@@ -21,9 +21,9 @@ jobs:
       GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       BQ_LOCATION: US
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -33,7 +33,7 @@ jobs:
 
       # Writes the key from the secret to a temp file and sets GOOGLE_APPLICATION_CREDENTIALS.
       # The key never appears in logs and the file is removed when the job ends.
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
@@ -60,7 +60,7 @@ jobs:
       # Keep the run's artifacts (manifest, run results) for 30 days, for debugging.
       - name: Upload dbt artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dbt-target
           path: |

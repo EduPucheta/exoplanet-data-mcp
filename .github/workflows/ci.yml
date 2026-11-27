@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The MCP server reads mcp-server/data/dbt-catalog.json, generated from dbt's manifest.
+  # This job regenerates it from the current dbt code and fails if the committed copy differs,
+  # so a dbt change can't ship without updating what the MCP server describes.
+  dbt-catalog-up-to-date:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # dbt parse needs these to render profiles.yml, but it never connects to BigQuery.
+      GCP_PROJECT_ID: ci-placeholder
+      GOOGLE_APPLICATION_CREDENTIALS: /dev/null
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dbt/requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dbt
+        run: pip install -r dbt/requirements.txt
+
+      - name: dbt parse
+        working-directory: dbt
+        run: dbt deps && dbt parse
+
+      - name: Regenerate the catalog and compare
+        run: |
+          node mcp-server/scripts/build-catalog.mjs
+          git diff --exit-code mcp-server/data/dbt-catalog.json || {
+            echo "::error::mcp-server/data/dbt-catalog.json is stale. Run 'dbt parse' then 'npm run catalog' in mcp-server/ and commit the result."
+            exit 1
+          }
+
+  mcp-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
