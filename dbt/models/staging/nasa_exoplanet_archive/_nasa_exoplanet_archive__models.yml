@@ -1,0 +1,168 @@
+version: 2
+
+models:
+  - name: stg_nasa_exoplanet_archive__planetary_systems
+    description: >
+      Latest snapshot of the archive's Planetary Systems table, deduplicated, renamed and typed.
+      Grain: one row per planet per published solution.
+    columns:
+      - name: planet_solution_id
+        description: Surrogate key. MD5 of the full deduplicated row, since the source has no natural key.
+        data_tests:
+          - unique
+          - not_null
+      - name: planet_name
+        description: Planet name, e.g. "Kepler-22 b".
+        data_tests:
+          - not_null
+      - name: host_name
+        description: Name of the host star.
+        data_tests:
+          - not_null
+      - name: is_default_solution
+        description: True for the archive's default (recommended) solution. Exactly one per planet.
+        data_tests:
+          - not_null
+      - name: solution_type
+        description: Solution status, e.g. "Published Confirmed" or "Kepler Project Candidate (...)".
+      - name: reference_id
+        description: Archive reference identifier for the publication, e.g. TENG_ET_AL_2023.
+        data_tests:
+          - not_null
+      - name: reference_name
+        description: Short citation of the publication, e.g. "Teng et al. 2023".
+      - name: reference_url
+        description: Link to the publication (usually NASA ADS).
+      - name: publication_month
+        description: First day of the month the reference was published.
+      - name: released_on
+        description: Date this solution was released in the archive.
+      - name: row_updated_on
+        description: Date the archive last updated this row.
+      - name: discovery_year
+        description: Year the planet discovery was published.
+      - name: discovery_method
+        description: Method used to discover the planet, e.g. Transit, Radial Velocity, Microlensing.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Transit
+                  - Radial Velocity
+                  - Microlensing
+                  - Imaging
+                  - Transit Timing Variations
+                  - Eclipse Timing Variations
+                  - Orbital Brightness Modulation
+                  - Astrometry
+                  - Pulsar Timing
+                  - Pulsation Timing Variations
+                  - Disk Kinematics
+              # A new method in the archive should alert us, not block the pipeline.
+              config:
+                severity: warn
+      - name: discovery_facility
+        description: Observatory or mission credited with the discovery, e.g. Kepler, TESS.
+      - name: is_controversial
+        description: True if the planet's status has been questioned in the literature.
+      - name: orbital_period_days
+        description: Time to complete one orbit, in days.
+      - name: semi_major_axis_au
+        description: Orbit's semi-major axis in astronomical units (Earth-Sun distance = 1).
+      - name: orbital_eccentricity
+        description: Orbit eccentricity (0 = circular).
+      - name: radius_earth
+        description: Planet radius in Earth radii.
+      - name: mass_earth
+        description: Best planet mass estimate in Earth masses (true mass, or minimum mass M*sin(i)).
+      - name: insolation_earth_flux
+        description: Stellar energy received by the planet, relative to what Earth receives from the Sun.
+      - name: equilibrium_temperature_k
+        description: Planet equilibrium temperature in kelvin.
+      - name: system_star_count
+        description: Number of stars in the system.
+      - name: system_planet_count
+        description: Number of known planets in the system.
+      - name: distance_pc
+        description: Distance from Earth to the system in parsecs (1 pc = 3.26 light years).
+      - name: star_reference_id
+        description: Reference of the stellar solution used by this planet solution. Joins to stg_nasa_exoplanet_archive__stellar_hosts.reference_id.
+      - name: star_effective_temperature_k
+        description: Host star effective temperature in kelvin, as used by this solution.
+      - name: star_radius_solar
+        description: Host star radius in solar radii, as used by this solution.
+      - name: star_mass_solar
+        description: Host star mass in solar masses, as used by this solution.
+      - name: ra_deg
+        description: Right ascension in decimal degrees.
+      - name: dec_deg
+        description: Declination in decimal degrees.
+      - name: snapshot_loaded_at
+        description: When the snapshot this row comes from was loaded into raw.
+
+  - name: stg_nasa_exoplanet_archive__stellar_hosts
+    description: >
+      Latest snapshot of the archive's Stellar Hosts table, deduplicated, renamed and typed.
+      Grain: one row per host star per published solution.
+    columns:
+      - name: star_solution_id
+        description: Surrogate key. MD5 of the full deduplicated row, since the source has no natural key.
+        data_tests:
+          - unique
+          - not_null
+      - name: host_name
+        description: Host star name.
+        data_tests:
+          - not_null
+      - name: system_name
+        description: Name of the planetary system.
+      - name: reference_id
+        description: Archive reference identifier for the publication. Null for a few rows.
+      - name: reference_name
+        description: Short citation of the publication.
+      - name: reference_url
+        description: Link to the publication (usually NASA ADS).
+      - name: spectral_type
+        description: Spectral classification as published, e.g. "G2 V". Missing for most rows.
+      - name: effective_temperature_k
+        description: Stellar effective temperature in kelvin.
+      - name: radius_solar
+        description: Stellar radius in solar radii.
+      - name: mass_solar
+        description: Stellar mass in solar masses.
+      - name: metallicity_dex
+        description: Stellar metallicity in dex ([Fe/H] or [M/H]); 0 is solar.
+      - name: surface_gravity_log_cgs
+        description: Stellar surface gravity, log10(cm/s^2).
+      - name: age_gyr
+        description: Stellar age in billions of years.
+      - name: luminosity_log_solar
+        description: Stellar luminosity, log10 of solar luminosities.
+      - name: system_star_count
+        description: Number of stars in the system.
+      - name: system_planet_count
+        description: Number of known planets in the system.
+      - name: distance_pc
+        description: Distance from Earth in parsecs.
+      - name: ra_deg
+        description: Right ascension in decimal degrees.
+      - name: dec_deg
+        description: Declination in decimal degrees.
+      - name: v_magnitude
+        description: Apparent brightness in the Johnson V band (lower is brighter).
+      - name: k_magnitude
+        description: Apparent brightness in the 2MASS Ks band.
+      - name: gaia_magnitude
+        description: Apparent brightness in the Gaia G band.
+      - name: gaia_dr3_id
+        description: Gaia DR3 source identifier.
+      - name: tic_id
+        description: TESS Input Catalog identifier.
+      - name: hd_name
+        description: Henry Draper catalog name, if any.
+      - name: hip_name
+        description: Hipparcos catalog name, if any.
+      - name: is_circumbinary_system
+        description: True if planets in the system orbit two stars.
+      - name: snapshot_loaded_at
+        description: When the snapshot this row comes from was loaded into raw.

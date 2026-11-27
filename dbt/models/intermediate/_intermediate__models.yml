@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_stars__selected_solution
+    description: >
+      One stellar solution per host star. Preference order: the reference cited by most of the
+      star's default planet solutions, then the most complete solution, then the solution id as a
+      deterministic tie-breaker. Grain: one row per host star.
+    columns:
+      - name: host_name
+        description: Host star name. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: star_solution_id
+        description: The chosen solution, from stg_nasa_exoplanet_archive__stellar_hosts.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_nasa_exoplanet_archive__stellar_hosts')
+                field: star_solution_id
+      - name: citing_planet_count
+        description: How many of the star's default planet solutions cite the chosen reference.
+      - name: filled_parameter_count
+        description: How many of 8 stellar parameters are non-null in the chosen solution.
+      - name: available_solution_count
+        description: How many solutions the archive has for this star.
+      - name: is_cited_by_planet_solution
+        description: True if the chosen solution is the one a default planet solution used.

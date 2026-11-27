@@ -1,0 +1,45 @@
+version: 2
+
+sources:
+  - name: nasa_exoplanet_archive
+    description: >
+      NASA Exoplanet Archive (https://exoplanetarchive.ipac.caltech.edu), loaded weekly
+      by ingestion/load_exoplanets.py. Each load appends a full snapshot tagged with _loaded_at.
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: { count: 8, period: day }
+      error_after: { count: 15, period: day }
+
+    tables:
+      - name: planetary_systems
+        description: >
+          Archive table `ps`: one row per planet per published solution. Exactly one solution
+          per planet has default_flag = 1. Contains a few exact duplicate rows and has no
+          natural key, since one paper can publish several solutions for the same planet.
+        columns:
+          - name: pl_name
+            description: Planet name.
+            data_tests:
+              - not_null
+          - name: default_flag
+            description: 1 for the archive's default (recommended) solution of each planet.
+          - name: _loaded_at
+            description: Snapshot timestamp written by the loader.
+            data_tests:
+              - not_null
+
+      - name: stellar_hosts
+        description: >
+          Archive table `stellarhosts`: one row per host star per published solution.
+          Has no default flag, so dbt chooses one solution per star (see int_stars__selected_solution).
+        columns:
+          - name: hostname
+            description: Host star name.
+            data_tests:
+              - not_null
+          - name: _loaded_at
+            description: Snapshot timestamp written by the loader.
+            data_tests:
+              - not_null

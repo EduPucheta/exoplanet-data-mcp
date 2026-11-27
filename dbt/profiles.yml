@@ -1,0 +1,18 @@
+# Committed on purpose: it holds no secrets, only references to environment variables.
+# dbt picks up profiles.yml from the project folder when you run dbt from dbt/.
+exoplanets:
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('BQ_LOCATION', 'US') }}"
+      dataset: staging # default dataset; models override it with +schema
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      # Cost guardrail: any single query that would scan more than 1 GB fails instead of billing.
+      maximum_bytes_billed: 1000000000

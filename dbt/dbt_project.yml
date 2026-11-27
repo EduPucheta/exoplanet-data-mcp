@@ -1,0 +1,31 @@
+name: exoplanets
+version: "1.0.0"
+config-version: 2
+profile: exoplanets
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  exoplanets:
+    # Write model and column descriptions onto the BigQuery objects too,
+    # so they show up in the BigQuery console and INFORMATION_SCHEMA.
+    +persist_docs:
+      relation: true
+      columns: true
+
+    staging:
+      +schema: staging
+      +materialized: view
+
+    intermediate:
+      # Intermediate models are internal plumbing: they live next to staging,
+      # so the marts dataset only holds what consumers (and the MCP server) should see.
+      +schema: staging
+      +materialized: view
+
+    marts:
+      +schema: marts
+      +materialized: table
