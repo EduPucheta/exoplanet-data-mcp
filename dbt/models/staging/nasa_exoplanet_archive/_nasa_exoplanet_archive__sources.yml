@@ -8,10 +8,12 @@ sources:
     # No `database:` here: sources default to the target's project, which works the same
     # locally, in GitHub Actions and in dbt platform (where env vars must start with DBT_).
     schema: raw
-    loaded_at_field: _loaded_at
-    freshness:
-      warn_after: { count: 8, period: day }
-      error_after: { count: 15, period: day }
+    # Under `config:` (dbt 1.10+ style). dbt v2 / Fusion rejects these as top-level keys.
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: { count: 8, period: day }
+        error_after: { count: 15, period: day }
 
     tables:
       - name: planetary_systems

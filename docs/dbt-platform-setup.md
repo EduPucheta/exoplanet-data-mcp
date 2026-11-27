@@ -16,7 +16,8 @@ In your personal dbt platform login, create a new account for this project (one 
 ## 2. Project and connection
 
 1. New project, name `exoplanets`.
-2. Connection: **BigQuery**. Upload the `dbt-runner` key (`~/.gcp/exoplanet-dbt-runner.json`). That fills in the project ID. Set **Location** to `US`.
+2. Connection: **BigQuery**. Upload the `dbt-runner` key (`~/.gcp/exoplanet-dbt-runner.json`). That fills in the project ID. Under Optional settings set **Location** `US`, **Maximum bytes billed** `1000000000`, timeout `300`, retries `1` (the same guardrails as `profiles.yml`, which dbt platform doesn't read).
+   - dbt v2 (Fusion) reads results through the BigQuery Storage API, so `dbt-runner` also needs `roles/bigquery.readSessionUser` on the project. Without it the connection test fails with "problem connecting to the BigQuery Storage API".
 3. Development credentials: dataset `dbt_dev`. Your IDE runs then build into `dbt_dev_staging` and `dbt_dev_marts`, never into prod (see `macros/generate_schema_name.sql`).
 4. Repository: **GitHub**, install the dbt GitHub app on the EduPucheta account, pick `EduPucheta/exoplanet-data-mcp`.
 5. Project settings → **Project subdirectory**: `dbt`.
