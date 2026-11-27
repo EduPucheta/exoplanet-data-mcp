@@ -37,13 +37,13 @@ jobs:
 
       - name: dbt parse
         working-directory: dbt
-        run: dbt deps && dbt parse
+        run: dbt deps && dbt parse --target prod
 
       - name: Regenerate the catalog and compare
         run: |
           node mcp-server/scripts/build-catalog.mjs
           git diff --exit-code mcp-server/data/dbt-catalog.json || {
-            echo "::error::mcp-server/data/dbt-catalog.json is stale. Run 'dbt parse' then 'npm run catalog' in mcp-server/ and commit the result."
+            echo "::error::mcp-server/data/dbt-catalog.json is stale. Run 'dbt parse --target prod' then 'npm run catalog' in mcp-server/ and commit the result."
             exit 1
           }
 

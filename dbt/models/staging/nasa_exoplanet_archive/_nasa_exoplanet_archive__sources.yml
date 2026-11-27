@@ -5,7 +5,8 @@ sources:
     description: >
       NASA Exoplanet Archive (https://exoplanetarchive.ipac.caltech.edu), loaded weekly
       by ingestion/load_exoplanets.py. Each load appends a full snapshot tagged with _loaded_at.
-    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    # No `database:` here: sources default to the target's project, which works the same
+    # locally, in GitHub Actions and in dbt platform (where env vars must start with DBT_).
     schema: raw
     loaded_at_field: _loaded_at
     freshness:

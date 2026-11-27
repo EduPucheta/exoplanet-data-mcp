@@ -51,11 +51,11 @@ jobs:
 
       - name: dbt source freshness
         working-directory: dbt
-        run: dbt source freshness
+        run: dbt source freshness --target prod
 
       - name: dbt build
         working-directory: dbt
-        run: dbt build
+        run: dbt build --target prod
 
       # Keep the run's artifacts (manifest, run results) for 30 days, for debugging.
       - name: Upload dbt artifacts

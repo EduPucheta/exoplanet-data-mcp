@@ -1,8 +1,24 @@
+# Used for local runs and GitHub Actions. dbt platform ignores this file and uses the
+# connection and credentials configured in its UI.
+#
 # Committed on purpose: it holds no secrets, only references to environment variables.
 # dbt picks up profiles.yml from the project folder when you run dbt from dbt/.
 exoplanets:
-  target: prod
+  target: dev # default is dev, so a plain `dbt build` never touches prod
   outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('BQ_LOCATION', 'US') }}"
+      dataset: dbt_dev # models go to dbt_dev_staging and dbt_dev_marts
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      maximum_bytes_billed: 1000000000
+
     prod:
       type: bigquery
       method: service-account
