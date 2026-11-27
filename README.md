@@ -29,6 +29,15 @@ mcp-server/   Next.js app that hosts the MCP endpoint
 .github/      GitHub Actions workflows (scheduled ingestion)
 ```
 
+## Try it
+
+The MCP endpoint is live at `https://exoplanet-data-mcp.vercel.app/api/mcp` (Streamable HTTP, no login).
+
+- **Claude (web or desktop):** Settings → Connectors → Add custom connector, paste the URL above.
+- **Claude Code:** `claude mcp add --transport http exoplanets https://exoplanet-data-mcp.vercel.app/api/mcp`
+
+Then ask things like "Which discovery method found the most planets each year?" or "List the temperate, likely rocky planets closest to Earth."
+
 ## MCP tools
 
 | Tool | Description |
@@ -62,5 +71,5 @@ The project is designed to run at $0 on the BigQuery free tier (1 TB of queries 
 - [x] Ingestion
 - [x] dbt models and tests
 - [x] MCP server (local)
-- [ ] MCP server (Vercel)
-- [ ] Claude custom connector
+- [x] MCP server (Vercel)
+- [x] Claude custom connector
