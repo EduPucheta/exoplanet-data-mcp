@@ -17,7 +17,7 @@ flowchart LR
 | Layer | Tool | What it does |
 |---|---|---|
 | Ingestion | Python + GitHub Actions | Pulls planet and host star data from the NASA Exoplanet Archive and loads it into `raw` |
-| Transformation | dbt Core + dbt-bigquery | Cleans and renames in `staging`, builds analysis-ready tables in `marts`, with tests and docs |
+| Transformation | dbt platform (dbt v2 / Fusion), weekly job | Cleans and renames in `staging`, builds analysis-ready tables in `marts`, with tests and docs. Runs Fridays 13:00 UTC, an hour after ingestion |
 | Serving | Next.js + `mcp-handler` + `@modelcontextprotocol/sdk` | MCP tools to browse the dbt catalog and run safe, capped SELECTs on the marts |
 
 ## Repo layout

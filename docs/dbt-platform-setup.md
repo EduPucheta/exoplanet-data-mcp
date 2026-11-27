@@ -44,4 +44,10 @@ Run it once by hand, and check in BigQuery that `marts.fct_planets` was rebuilt 
 
 ## 5. After the first green run
 
-Remove the dbt steps from `.github/workflows/pipeline.yml`, so dbt doesn't run twice. Keep `ci.yml`: it still checks that `mcp-server/data/dbt-catalog.json` matches the dbt code.
+The dbt steps were removed from `.github/workflows/pipeline.yml` (2026-11-27), so dbt doesn't run twice. `ci.yml` stays: it still checks that `mcp-server/data/dbt-catalog.json` matches the dbt code.
+
+## Fusion notes
+
+- Source `loaded_at_field` and `freshness` must sit under `config:`. Fusion rejects them as top-level keys (dbt1060).
+- `dbt-runner` needs `roles/bigquery.readSessionUser` (BigQuery Storage API).
+- Fusion jobs update catalog metadata automatically; no `dbt docs generate` step needed.
